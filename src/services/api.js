@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = 'https://stockmanagement-backend-09ph.onrender.com/api';
 
 const api = {
   async request(endpoint, options = {}) {
