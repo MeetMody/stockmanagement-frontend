@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Plus } from 'lucide-react';
 import api from '../services/api';
 import LedgerForm from './LedgerForm';
@@ -10,12 +10,9 @@ const Ledger = () => {
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadData();
-  }, [selectedParty]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
+      setLoading(true);
       const [ledgerData, partiesData] = await Promise.all([
         api.ledger.getAll(selectedParty),
         api.parties.getAll(),
@@ -27,7 +24,11 @@ const Ledger = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedParty]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const calculateBalance = () => {
     let balance = 0;
@@ -101,11 +102,13 @@ const Ledger = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">{entry.party?.name}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 py-1 rounded text-xs ${
-                        entry.type === 'Debit' 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-red-100 text-red-800'
-                      }`}>
+                      <span
+                        className={`px-2 py-1 rounded text-xs ${
+                          entry.type === 'Debit'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-red-100 text-red-800'
+                        }`}
+                      >
                         {entry.type}
                       </span>
                     </td>
@@ -122,7 +125,10 @@ const Ledger = () => {
           {selectedParty && (
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
               <p className="text-lg">
-                Current Balance: <span className="font-bold text-amber-700">₹{calculateBalance().toFixed(2)}</span>
+                Current Balance:{' '}
+                <span className="font-bold text-amber-700">
+                  ₹{calculateBalance().toFixed(2)}
+                </span>
               </p>
             </div>
           )}
@@ -130,6 +136,6 @@ const Ledger = () => {
       )}
     </div>
   );
-}
+};
 
 export default Ledger;
